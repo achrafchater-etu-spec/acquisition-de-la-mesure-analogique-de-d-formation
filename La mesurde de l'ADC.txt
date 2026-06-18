@@ -1,0 +1,33 @@
+const int adcPin = 34;
+const int N = 20;        // Taille de la fenêtre (10–30 recommandé)
+int buffer[N];
+int indexBuf = 0;
+long somme = 0;
+
+void setup() {
+  Serial.begin(115200);
+  analogReadResolution(12);
+
+  // Initialisation du buffer
+  for (int i = 0; i < N; i++) {
+    buffer[i] = analogRead(adcPin);
+    somme += buffer[i];
+  }
+}
+
+void loop() {
+  somme -= buffer[indexBuf];
+  buffer[indexBuf] = analogRead(adcPin);
+  somme += buffer[indexBuf];
+
+  indexBuf = (indexBuf + 1) % N;
+
+  int adcFiltre = somme / N;
+
+  Serial.print("ADC brut = ");
+  Serial.print(buffer[indexBuf == 0 ? N-1 : indexBuf-1]);
+  Serial.print(" | ADC lissé = ");
+  Serial.println(adcFiltre);
+
+  delay(50);
+}
